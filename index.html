@@ -206,10 +206,14 @@ header h1{line-height:0!important}
 </style>
 <section class="news" id="news" aria-labelledby="news-h">
 <h2 id="news-h">今日の業界ニュース</h2>
-<p class="date" id="ndate">毎朝、新しい記事に入れ替わります。</p>
-<a class="ngo" href="https://claude.ai/artifact/1bhKD1c1xHGfnqD1ReDJtg#news" target="_blank" rel="noopener">今日の記事を開く</a>
+<p class="date" id="ndate">読み込んでいます</p>
+<ul class="top3" id="ntop"></ul>
+<div class="nf" role="group" aria-label="ニュースの種類で絞り込む"><button type="button" data-f="all" aria-pressed="true">すべて</button><button type="button" data-f="major" aria-pressed="false">専攻に関わる話題</button><button type="button" data-f="school" aria-pressed="false">高校・入試</button></div>
+<section class="ngroup" data-c="major"><h3>専攻に関わる話題</h3><div class="nlist"></div></section>
+<section class="ngroup" data-c="school"><h3>高校・入試</h3><div class="nlist"></div></section>
+<a class="ngo" href="https://claude.ai/artifact/1bhKD1c1xHGfnqD1ReDJtg#news" target="_blank" rel="noopener">元のページで最新の記事を見る</a>
 </section>
-<style>.ngo{display:block;background:#fff;color:#1f4a36;font-weight:900;font-size:18px;text-align:center;text-decoration:none;border-radius:8px;padding:13px}.ngo:active{background:#ffe7a3}</style>
+<style>.ngo{display:block;background:#fff;color:#1f4a36;font-weight:900;font-size:17px;text-align:center;text-decoration:none;border-radius:8px;padding:13px;margin-top:18px}.ngo:active{background:#ffe7a3}</style>
 <!--NEWS_END-->
 <style>
 footer{margin-top:28px;font-weight:700}
@@ -394,18 +398,18 @@ nf.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.f)));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const jst=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const jd=d=>{const[y,m,a]=d.split('-').map(Number);return y+'年'+m+'月'+a+'日('+'日月火水木金土'[new Date(Date.UTC(y,m-1,a)).getUTCDay()]+')'};
-Promise.reject().then(N=>{
+fetch('news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(N=>{
  const now=jst(),live=N.items.filter(x=>!x.until||x.until>=now),n={major:0,school:0};
  document.getElementById('ndate').textContent=jd(N.date)+(N.date<now?' の記事を表示しています':'');
  for(const x of live){const g=document.querySelector('.ngroup[data-c="'+x.c+'"] .nlist');if(!g||!(x.c in n))continue;n[x.c]++;
-  const d=el('details','nw fold'),s=el('summary'),b=el('div','body'),a=el('p','act'),o=el('p','src','出典: ');d.dataset.c=x.c;d.id='news-'+x.id;
+  const d=el('details','nw fold'),s=el('summary'),b=el('div','body'),a=el('p','act'),o=el('p','src','出典: ');d.dataset.c=x.c;d.id='news-'+x.id;d.open=true;
   s.append(el('span','tag',x.tag),el('h4','',x.title));x.body.forEach(t=>b.append(el('p','',t)));
   a.append(el('b','','学校での一手'),x.act);x.src.filter(u=>/^https:/.test(u.u)).forEach((u,i)=>{const l=el('a','',u.n);l.href=u.u;l.target='_blank';l.rel='noopener';if(i)o.append('、');o.append(l)});
   b.append(a,o);d.append(s,b);g.append(d)}
  for(const x of N.top){if(!document.getElementById('news-'+x.id))continue;const li=el('li'),a=el('a');a.href='#news-'+x.id;a.append(el('span','',x.when),x.text);a.addEventListener('click',()=>pick('all'));li.append(a);document.getElementById('ntop').append(li)}
  const c={all:n.major+n.school,...n};nf.forEach(b=>b.append(' '+c[b.dataset.f]));document.querySelectorAll('.ngroup').forEach(g=>{if(!n[g.dataset.c])g.style.display='none'});
  window.newsReady=true;dispatchEvent(new Event('newsready'));unfold(location.hash)
-}).catch(()=>{document.getElementById('ndate').textContent='毎朝、新しい記事に入れ替わります。';document.querySelectorAll('.nf,.ngroup').forEach(e=>e.style.display='none')});
+}).catch(()=>{document.getElementById('ndate').textContent='ニュースを読み込めませんでした。時間をおいて、開き直してください。';document.querySelectorAll('.nf,.ngroup').forEach(e=>e.style.display='none')});
 // 折りたたんだ記事へのリンクは、開いてから移動する
 const unfold=h=>{if(/^#news-\d+$/.test(h)){const d=document.querySelector(h);if(d&&'open'in d)d.open=true}};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#news-"]');if(a)unfold(a.getAttribute('href'))},true);
