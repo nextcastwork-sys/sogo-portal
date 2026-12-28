@@ -402,7 +402,7 @@ fetch('news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).th
  const now=jst(),live=N.items.filter(x=>!x.until||x.until>=now),n={major:0,school:0};
  document.getElementById('ndate').textContent=jd(N.date)+(N.date<now?' の記事を表示しています':'');
  for(const x of live){const g=document.querySelector('.ngroup[data-c="'+x.c+'"] .nlist');if(!g||!(x.c in n))continue;n[x.c]++;
-  const d=el('details','nw fold'),s=el('summary'),b=el('div','body'),a=el('p','act'),o=el('p','src','出典: ');d.dataset.c=x.c;d.id='news-'+x.id;d.open=true;
+  const d=el('details','nw fold'),s=el('summary'),b=el('div','body'),a=el('p','act'),o=el('p','src','出典: ');d.dataset.c=x.c;d.id='news-'+x.id;
   s.append(el('span','tag',x.tag),el('h4','',x.title));x.body.forEach(t=>b.append(el('p','',t)));
   a.append(el('b','','学校での一手'),x.act);x.src.filter(u=>/^https:/.test(u.u)).forEach((u,i)=>{const l=el('a','',u.n);l.href=u.u;l.target='_blank';l.rel='noopener';if(i)o.append('、');o.append(l)});
   b.append(a,o);d.append(s,b);g.append(d)}
